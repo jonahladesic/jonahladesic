@@ -1,0 +1,108 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?
+  passwordHash String
+  role         String   @default("MEMBER") // ADMIN | LEADER | MEMBER
+  avatarUrl    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  groupMemberships GroupMember[]
+  ledGroups        Group[]       @relation("GroupLeader")
+  assignments      Assignment[]
+  messages         Message[]
+  notifications    Notification[]
+}
+
+model Group {
+  id        String   @id @default(cuid())
+  name      String
+  type      String   // WORSHIP | PRAYER | SETUP | HOSPITALITY | SOUND | CAPTURE | KIDS | CUSTOM
+  leaderId  String
+  leader    User     @relation("GroupLeader", fields: [leaderId], references: [id])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  members  GroupMember[]
+  messages Message[]
+}
+
+model GroupMember {
+  userId  String
+  groupId String
+  user    User  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  group   Group @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([userId, groupId])
+}
+
+model ServicePlan {
+  id        String   @id @default(cuid())
+  date      DateTime
+  title     String
+  notes     String?
+  status    String   @default("DRAFT") // DRAFT | PUBLISHED | FINALIZED
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  segments ServiceSegment[]
+}
+
+model ServiceSegment {
+  id            String      @id @default(cuid())
+  servicePlanId String
+  servicePlan   ServicePlan @relation(fields: [servicePlanId], references: [id], onDelete: Cascade)
+  order         Int
+  type          String      // WORSHIP_OPENING | COMMUNITY_UPDATES | SERMON | WORSHIP_COMMUNION | CLOSE | CUSTOM
+  title         String
+  notes         String?
+
+  assignments Assignment[]
+}
+
+model Assignment {
+  id        String         @id @default(cuid())
+  segmentId String
+  segment   ServiceSegment @relation(fields: [segmentId], references: [id], onDelete: Cascade)
+  userId    String
+  user      User           @relation(fields: [userId], references: [id])
+  roleName  String
+  status    String         @default("PENDING") // PENDING | ACCEPTED | DECLINED
+  notes     String?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+}
+
+model Message {
+  id             String   @id @default(cuid())
+  groupId        String
+  group          Group    @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User     @relation(fields: [userId], references: [id])
+  content        String
+  isAnnouncement Boolean  @default(false)
+  createdAt      DateTime @default(now())
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  type      String   // ASSIGNMENT_REQUEST | REMINDER_EVENING | REMINDER_MORNING | NEW_MESSAGE
+  title     String
+  body      String
+  read      Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+}
