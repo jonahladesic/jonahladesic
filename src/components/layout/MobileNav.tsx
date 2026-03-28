@@ -8,9 +8,9 @@ import { useNotifications } from '@/hooks/useNotifications'
 
 const navItems = [
   { href: '/dashboard', label: 'Home', icon: LayoutDashboard },
-  { href: '/services', label: 'Services', icon: Calendar },
+  { href: '/calendar', label: 'Calendar', icon: Calendar },
+  { href: '/services', label: 'Services', icon: CheckSquare },
   { href: '/groups', label: 'Groups', icon: Users },
-  { href: '/assignments', label: 'Mine', icon: CheckSquare },
   { href: '/notifications', label: 'Alerts', icon: Bell },
 ]
 

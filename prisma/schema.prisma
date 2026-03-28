@@ -3,7 +3,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
 }
 
@@ -18,11 +18,13 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  groupMemberships GroupMember[]
-  ledGroups        Group[]       @relation("GroupLeader")
-  assignments      Assignment[]
-  messages         Message[]
-  notifications    Notification[]
+  groupMemberships      GroupMember[]
+  ledGroups             Group[]            @relation("GroupLeader")
+  assignments           Assignment[]
+  messages              Message[]
+  notifications         Notification[]
+  teamPresetMemberships TeamPresetMember[]
+  availabilities        Availability[]
 }
 
 model Group {
@@ -36,6 +38,7 @@ model Group {
 
   members  GroupMember[]
   messages Message[]
+  segments ServiceSegment[]
 }
 
 model GroupMember {
@@ -56,32 +59,72 @@ model ServicePlan {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  segments ServiceSegment[]
+  segments       ServiceSegment[]
+  availabilities Availability[]
 }
 
 model ServiceSegment {
-  id            String      @id @default(cuid())
-  servicePlanId String
-  servicePlan   ServicePlan @relation(fields: [servicePlanId], references: [id], onDelete: Cascade)
-  order         Int
-  type          String      // WORSHIP_OPENING | COMMUNITY_UPDATES | SERMON | WORSHIP_COMMUNION | CLOSE | CUSTOM
-  title         String
-  notes         String?
+  id              String      @id @default(cuid())
+  servicePlanId   String
+  servicePlan     ServicePlan @relation(fields: [servicePlanId], references: [id], onDelete: Cascade)
+  order           Int
+  type            String // SETUP | WORSHIP_OPENING | COMMUNITY_UPDATES | SERMON | WORSHIP_COMMUNION | CLOSE | TEARDOWN | CUSTOM
+  title           String
+  notes           String?
+  startTime       String? // Time string like "13:30"
+  duration        Int? // Duration in minutes
+  assignedGroupId String?
+  assignedGroup   Group?  @relation(fields: [assignedGroupId], references: [id])
 
   assignments Assignment[]
 }
 
 model Assignment {
-  id        String         @id @default(cuid())
-  segmentId String
-  segment   ServiceSegment @relation(fields: [segmentId], references: [id], onDelete: Cascade)
-  userId    String
-  user      User           @relation(fields: [userId], references: [id])
-  roleName  String
-  status    String         @default("PENDING") // PENDING | ACCEPTED | DECLINED
-  notes     String?
-  createdAt DateTime       @default(now())
-  updatedAt DateTime       @updatedAt
+  id          String         @id @default(cuid())
+  segmentId   String
+  segment     ServiceSegment @relation(fields: [segmentId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User           @relation(fields: [userId], references: [id])
+  roleName    String
+  status      String         @default("PENDING") // PENDING | ACCEPTED | DECLINED
+  notes       String?
+  arrivalTime String? // Time string like "13:30" for when this person should arrive
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model TeamPreset {
+  id        String             @id @default(cuid())
+  name      String // "Setup Lead", "Setup Team", "Worship Team", "Hospitality Team"
+  type      String // SETUP_LEAD | SETUP_TEAM | WORSHIP_TEAM | HOSPITALITY_TEAM | CUSTOM
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+
+  members TeamPresetMember[]
+}
+
+model TeamPresetMember {
+  id       String     @id @default(cuid())
+  presetId String
+  preset   TeamPreset @relation(fields: [presetId], references: [id], onDelete: Cascade)
+  userId   String
+  user     User       @relation(fields: [userId], references: [id])
+  roleName String // Default role for this person in this team
+
+  @@unique([presetId, userId])
+}
+
+model Availability {
+  id            String      @id @default(cuid())
+  userId        String
+  user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  servicePlanId String
+  servicePlan   ServicePlan @relation(fields: [servicePlanId], references: [id], onDelete: Cascade)
+  status        String // AVAILABLE | UNAVAILABLE | TENTATIVE
+  notes         String?
+  createdAt     DateTime    @default(now())
+
+  @@unique([userId, servicePlanId])
 }
 
 model Message {
@@ -99,7 +142,7 @@ model Notification {
   id        String   @id @default(cuid())
   userId    String
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  type      String   // ASSIGNMENT_REQUEST | REMINDER_EVENING | REMINDER_MORNING | NEW_MESSAGE
+  type      String // ASSIGNMENT_REQUEST | REMINDER_EVENING | REMINDER_MORNING | NEW_MESSAGE | AVAILABILITY_REQUEST | SCHEDULE_PUBLISHED
   title     String
   body      String
   read      Boolean  @default(false)

@@ -44,7 +44,7 @@ export async function POST(
   }
 
   const assignment = await prisma.assignment.create({
-    data: { segmentId: params.segmentId, userId, roleName, notes },
+    data: { segmentId: params.segmentId, userId, roleName, notes, arrivalTime: body.arrivalTime || null },
     include: {
       user: { select: { id: true, name: true, email: true, avatarUrl: true } },
     },

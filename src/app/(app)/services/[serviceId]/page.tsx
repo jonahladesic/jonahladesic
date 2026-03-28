@@ -24,6 +24,7 @@ export default async function ServiceDetailPage({ params }: { params: { serviceI
               user: { select: { id: true, name: true, email: true, avatarUrl: true, role: true } },
             },
           },
+          assignedGroup: { select: { id: true, name: true, type: true } },
         },
         orderBy: { order: 'asc' },
       },
@@ -36,6 +37,37 @@ export default async function ServiceDetailPage({ params }: { params: { serviceI
   const allUsers = role === 'ADMIN'
     ? await prisma.user.findMany({
         select: { id: true, name: true, email: true, role: true },
+        orderBy: { name: 'asc' },
+      })
+    : []
+
+  // Fetch team presets (admin only)
+  const teamPresets = role === 'ADMIN'
+    ? await prisma.teamPreset.findMany({
+        include: {
+          members: {
+            include: {
+              user: { select: { id: true, name: true } },
+            },
+          },
+        },
+        orderBy: { name: 'asc' },
+      })
+    : []
+
+  // Fetch groups with members (admin only)
+  const groups = role === 'ADMIN'
+    ? await prisma.group.findMany({
+        select: {
+          id: true,
+          name: true,
+          type: true,
+          members: {
+            include: {
+              user: { select: { id: true, name: true } },
+            },
+          },
+        },
         orderBy: { name: 'asc' },
       })
     : []
@@ -78,6 +110,8 @@ export default async function ServiceDetailPage({ params }: { params: { serviceI
         currentUserId={userId}
         isAdmin={role === 'ADMIN'}
         serviceId={service.id}
+        teamPresets={teamPresets}
+        groups={groups}
       />
     </div>
   )

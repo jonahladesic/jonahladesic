@@ -16,7 +16,8 @@ import { cn } from '@/lib/utils'
 
 const navItems = [
   { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { href: '/services', label: 'Services', icon: Calendar },
+  { href: '/calendar', label: 'Calendar', icon: Calendar },
+  { href: '/services', label: 'Services', icon: ChevronRight },
   { href: '/groups', label: 'Groups', icon: Users },
   { href: '/assignments', label: 'My Assignments', icon: ChevronRight },
   { href: '/notifications', label: 'Notifications', icon: Bell },

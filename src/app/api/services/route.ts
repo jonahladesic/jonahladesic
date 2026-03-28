@@ -42,11 +42,13 @@ export async function POST(req: NextRequest) {
 
   // Default segments
   const defaultSegments = [
-    { order: 1, type: 'WORSHIP_OPENING', title: 'Opening Worship' },
-    { order: 2, type: 'COMMUNITY_UPDATES', title: 'Community Updates' },
-    { order: 3, type: 'SERMON', title: 'Sermon' },
-    { order: 4, type: 'WORSHIP_COMMUNION', title: 'Worship & Communion' },
-    { order: 5, type: 'CLOSE', title: 'Close' },
+    { order: 0, type: 'SETUP', title: 'Setup', startTime: '08:00', duration: 90 },
+    { order: 1, type: 'WORSHIP_OPENING', title: 'Opening Worship', startTime: '10:00', duration: 20 },
+    { order: 2, type: 'COMMUNITY_UPDATES', title: 'Community Updates', startTime: '10:20', duration: 10 },
+    { order: 3, type: 'SERMON', title: 'Sermon', startTime: '10:30', duration: 35 },
+    { order: 4, type: 'WORSHIP_COMMUNION', title: 'Worship & Communion', startTime: '11:05', duration: 15 },
+    { order: 5, type: 'CLOSE', title: 'Close', startTime: '11:20', duration: 10 },
+    { order: 6, type: 'TEARDOWN', title: 'Teardown', startTime: '11:30', duration: 45 },
   ]
 
   const service = await prisma.servicePlan.create({
